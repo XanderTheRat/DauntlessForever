@@ -213,10 +213,10 @@ To execute the game, load it on Win10 with protontricks and launch it via steam.
 protontricks 2610191659 win10
 ```
 
-## Launching the game
+### Launching the game
 Be sure that you are playing with Proton Experimental, then launch it. It there is a problem with the setup, click **"More"** and then **"Run setup again"**. Then press **"Solo"** and the game starts. It might say that EasyAntiCheat is not installed, but simply ignore it and enjoy the game.
 
-## If you cannot comunicate to the servers
+### If you cannot comunicate to the servers
 The game try to connect to a server to run. Dauntless Forever bypass it telling the game to create their own server, but on linux, it does not read it and try to communicate with Phoenix Labs servers. Execute the followings commands : 
 
 ```sh
