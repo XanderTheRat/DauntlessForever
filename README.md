@@ -131,7 +131,7 @@ uninstalling the launcher leaves that folder alone.
 ---
 
 ## On linux
-Playing on linux works as well as windows, as long as you have wine and Proton. You'll have to add some lines on the following folder on the Dauntless Forever version.
+Playing on linux works as well as windows, as long as you have wine and Proton and protontricks. You'll have to add some lines on the following folder on the Dauntless Forever version.
 First, you have to add the executable on steam ( Steam -> Games -> Add non-steam games -> Select the .exe file ).
 Then, run the folowing command on your terminal :
 ```sh
