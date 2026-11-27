@@ -160,7 +160,6 @@ Now that you have the game's ID, you can go the ~/.local/share/Steam/steamapps/c
 Launching the game by wine, your computer doesn't execute well powershell. Add the following line to pfx/drive_c/Program Files/PowerShell/7/profile.ps1 file. Put this around the two existing lines.
 
 ```sh
-# pfx/drive_c/Program Files/PowerShell/7/profile.ps1
 # Line 97
     $cmd = Get-Command $FilePath -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $cmd) {
@@ -170,8 +169,7 @@ Launching the game by wine, your computer doesn't execute well powershell. Add t
     }
 ```
 ```sh
-# pfx/drive_c/Program Files/PowerShell/7/profile.ps1
-# Line 106
+# Line 108 ( 106 before puting the previous lines )
 if ([System.IO.Path]::GetFileNameWithoutExtension($FilePath) -ieq 'powershell' -and $ArgumentList) {
     $al = @($ArgumentList)
     $fi = -1
