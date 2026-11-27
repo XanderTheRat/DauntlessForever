@@ -130,6 +130,103 @@ uninstalling the launcher leaves that folder alone.
 
 ---
 
+## On linux
+Playing on linux works as well as windows, as long as you have wine and Proton. You'll have to add some lines on the following folder on the Dauntless Forever version.
+First, you have to add the executable on steam ( Steam -> Games -> Add non-steam games -> Select the .exe file ).
+Then, run the folowing command on your terminal :
+```sh
+protontricks -l
+```
+It should return something like Non Steam Game: Dauntless Forever ( ${ID} )
+Mine is the following, and I'll consider it for the later commands. Change the ID by yours.
+
+```sh
+> Non-Steam shortcut: Dauntless Forever.exe (2610191659)
+```
+
+
+Place the launch options and install the powershell on it : 
+
+```sh
+DXVK_FILTER_DEVICE_NAME="Intel" PROTON_LOG=1 %command%
+```
+
+```sh
+protontricks 3082336463 -q powershell
+```
+
+### Modifying the lines
+Now that you have the game's ID, you can go the ~/.local/share/Steam/steamapps/compatdata/2610191659/pfx folder, that I'll call pfx below. You can makes an alias on your terminal for it.
+Launching the game by wine, your computer doesn't execute well powershell. Add the following line to pfx/drive_c/Program Files/PowerShell/7/profile.ps1 file. Put this around the two existing lines.
+
+```sh
+# pfx/drive_c/Program Files/PowerShell/7/profile.ps1
+# Line 97
+    $cmd = Get-Command $FilePath -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $cmd) {
+        # These are existing lines on your computer.
+        Write-Log "File not found: $FilePath"
+        throw "File not found: $FilePath"
+    }
+```
+```sh
+# pfx/drive_c/Program Files/PowerShell/7/profile.ps1
+# Line 106
+if ([System.IO.Path]::GetFileNameWithoutExtension($FilePath) -ieq 'powershell' -and $ArgumentList) {
+    $al = @($ArgumentList)
+    $fi = -1
+    for ($i = 0; $i -lt $al.Count; $i++) { if ($al[$i] -ieq '-File') { $fi = $i; break } }
+    if ($fi -ge 0 -and $al.Count -gt ($fi + 2)) {
+        $unq = { param($x) $x = "$x".Trim(); if ($x.Length -ge 2 -and $x.StartsWith('"') -and $x.EndsWith('"')) { $x.Substring(1, $x.Length - 2) } else { $x } }
+        $script = & $unq $al[$fi + 1]
+        $rest = foreach ($x in $al[($fi + 2)..($al.Count - 1)]) {
+            $x = & $unq $x
+            if ($x -match '^-[A-Za-z][\w]*(:\S*)?$') { $x } else { "'" + $x.Replace("'", "''") + "'" } 
+        }   
+        $cmd = "& '" + $script.Replace("'", "''") + "' " + ($rest -join ' ') + '; exit $LASTEXITCODE'
+        $newArgs = @()
+        if ($fi -gt 0) { $newArgs += $al[0..($fi - 1)] }
+        $newArgs += '-Command'
+        $newArgs += ('"' + $cmd.Replace('"', '\"') + '"')
+        $ArgumentList = $newArgs
+        $PSBoundParameters['ArgumentList'] = $newArgs
+        Write-Log ("Rewrote -File call: {0}" -f ($newArgs -join ' '))
+    }   
+}
+```
+Next, modify the followings lines on pfx/user.reg :
+```sh
+"AppData"=str(2):"%USERPROFILE%\\AppData\\Roaming"
+"Local AppData"=str(2):"%USERPROFILE%\\AppData\\Local"
+```
+And replace them with : 
+```sh
+"AppData"=str(2):"%APPDATA%"
+"Local AppData"=str(2):"%LOCALAPPDATA%"
+```
+
+Finally, execute this command to prevent the game to not load windows : 
+```sh
+echo on > ~/.local/share/Steam/steamapps/compatdata/2610191659/pfx/drive_c/users/steamuser/AppData/Local/DauntlessForever/versions/1.14.7/data/dojo.txt
+```
+
+To execute the game, load it on Win10 with protontricks and launch it via steam.
+```sh
+protontricks 2610191659 win10
+```
+
+## Launching the game
+Be sure that you are playing with Proton Experimental, then launch it. It there is a problem with the setup, click **"More"** and then **"Run setup again"**. Then press **"Solo"** and the game starts. It might say that EasyAntiCheat is not installed, but simply ignore it and enjoy the game.
+
+## If you cannot comunicate to the servers
+The game try to connect to a server to run. Dauntless Forever bypass it telling the game to create their own server, but on linux, it does not read it and try to communicate with Phoenix Labs servers. Execute the followings commands : 
+
+```sh
+protontricks -c 'wine reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "Local AppData" /t REG_EXPAND_SZ /d "%LOCALAPPDATA%" /f' 2610191659
+protontricks -c 'wine reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "AppData" /t REG_EXPAND_SZ /d "%APPDATA%" /f' 2610191659
+```
+---
+
 ## If something goes wrong
 
 Most problems have a one-click fix in the launcher's **More** menu. In rough order of how often they come up:
