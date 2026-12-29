@@ -148,7 +148,7 @@ Mine is the following, and I'll consider it for the later commands. Change the I
 Place the launch options and install the powershell on it : 
 
 ```sh
-DXVK_FILTER_DEVICE_NAME="Intel" PROTON_LOG=1 %command%
+DXVK_FILTER_DEVICE_NAME="Intel" PROTON_ENABLE_WAYLAND=1 %command%
 ```
 
 ```sh
@@ -223,7 +223,53 @@ The game try to connect to a server to run. Dauntless Forever bypass it telling 
 protontricks -c 'wine reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "Local AppData" /t REG_EXPAND_SZ /d "%LOCALAPPDATA%" /f' 2610191659
 protontricks -c 'wine reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "AppData" /t REG_EXPAND_SZ /d "%APPDATA%" /f' 2610191659
 ```
+
+### Using EasyAntiCheat
+Steam has a buildin EasyAntiCheat tool availible on linux. To install it, run the following commands. It opens a steam popup to download it.
+```sh
+steam steam://install/1826330
+```
+
+Basically, when runing a game with proton, proton atribute all the tool instead of asking the game which tools it need. You'll have to add EasyAntiCheat to the launch options. EasyAntiCheat is installed in ~/.local/share/Steam/steamapps/common/Proton\ EasyAntiCheat\ Runtime/.
+
+```sh
+PROTON_EAC_RUNTIME="$HOME/.local/share/Steam/steamapps/common/Proton EasyAntiCheat Runtime" DXVK_FILTER_DEVICE_NAME="Intel" PROTON_ENABLE_WAYLAND=1 %command%
+```
+
+It is highly possible that, upon launching the game, a popup saying that "EAC hash journal not found". It is because Phoenix Labs is closed, so EAC cannot communicayte with the server to get the logs of your profile. It should not crash your game, so you can simply close the popup and play, but if it crash simply remove the launch option for EasyAntiCheat.
 ---
+
+### Playing Infinite
+Upon playing Infinite, you'll need to rate you'r computer. Wine does not implement build-in Windows tar.exe, and Infinite code does not have fall back for it. You'll have to install a linux compiler to build the C file ( linux/tar-shim.c ), which mimic the comportement of the window's missing tar.exe and make it functionnal to Infinite.
+
+```sh
+# Fedora/RH
+sudo dnf install mingw64-gcc
+
+# Arch
+pacman -S mingw-w64-ucrt-x86_64-gcc
+
+# Debian based
+sudo apt-get install gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+```
+```sh
+x86_64-w64-mingw32-gcc -municode -O2 -s -o tar.exe tar-shim.c
+cp tar.exe ~/.local/share/Steam/steamapps/compatdata/2610191659/pfx/drive_c/windows/system32/tar.exe
+```
+
+Starting from here, you should be able to launch the rating without the following error, but it will silently crash.
+```sh
+spawn tar.exe ENOENT
+```
+> If you get this error, relaunch the launcher from steam, or verify the compilation of the c file.
+
+Now the problem come from the powershell version of wine. Compile and copy linux/powershell-shim.c into ~/.local/share/Steam/steamapps/compatdata/2610191659/pfx/drive_c/windows/system32/WindowsPowerShell/v1.0 as the following :
+
+```sh
+x86_64-w64-mingw32-gcc -municode -O2 -s -o powershell.exe powershell-shim.c
+cp powershell.exe ~/.local/share/Steam/steamapps/compatdata/2610191659/pfx/drive_c/windows/system32/WindowsPowerShell/v1.0/
+```
+> Restart the launcher, try rating, it should works with an accurate version of your specs. You can now run in Infinite, even with no EasyAntiCheatJournal ( I didn't try to run it without EasyAntiCheat ).
 
 ## If something goes wrong
 
